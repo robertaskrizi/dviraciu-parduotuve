@@ -17,6 +17,8 @@ double kategorijosSuma(string kategorijos[], double kainos[], int kiekiai[], int
 int spausdintiLentele(ostream &out, string kategorijos[], string pavadinimai[], double kainos[], int kiekiai[], int n, string kategorija);
 void spausdintiSumas(ostream &out, double kainos[], int kiekiai[], int n);
 void spausdintiKategorijuSumas(ostream &out, string kategorijos[], double kainos[], int kiekiai[], int n);
+void spausdintiAtaskaita(ostream &out, string kategorijos[], string pavadinimai[], double kainos[], int kiekiai[], int n);
+bool issaugotiAtaskaita(string kategorijos[], string pavadinimai[], double kainos[], int kiekiai[], int n);
 void rodytiKategorija(string kategorijos[], string pavadinimai[], double kainos[], int kiekiai[], int n);
 
 int main()
@@ -42,7 +44,9 @@ int main()
         cout << "2. Perziureti pasirinktos kategorijos prekes" << endl;
         cout << "3. Perziureti viso uzsakymo sumas" << endl;
         cout << "4. Perziureti sumas pagal kategorijas" << endl;
-        cout << "5. Iseiti" << endl;
+        cout << "5. Parodyti visa uzsakymo ataskaita" << endl;
+        cout << "6. Issaugoti visa ataskaita i faila" << endl;
+        cout << "7. Iseiti" << endl;
         cout << "Jusu pasirinkimas: ";
         cin >> pasirinkimas;
         cout << endl;
@@ -63,12 +67,23 @@ int main()
         {
             spausdintiKategorijuSumas(cout, kategorijos, kainos, kiekiai, n);
         }
-        else if (pasirinkimas != "5")
+        else if (pasirinkimas == "5")
+        {
+            spausdintiAtaskaita(cout, kategorijos, pavadinimai, kainos, kiekiai, n);
+        }
+        else if (pasirinkimas == "6")
+        {
+            if (issaugotiAtaskaita(kategorijos, pavadinimai, kainos, kiekiai, n) == true)
+            {
+                cout << "Ataskaita issaugota faile ataskaita.txt" << endl;
+            }
+        }
+        else if (pasirinkimas != "7")
         {
             cout << "Neteisingas pasirinkimas, bandykite dar karta." << endl;
         }
 
-    } while (pasirinkimas != "5");
+    } while (pasirinkimas != "7");
 
     return 0;
 }
@@ -184,7 +199,7 @@ double kategorijosSuma(string kategorijos[], double kainos[], int kiekiai[], int
     return suma;
 }
 
-// isvedimas
+// isvedimas i ekrana ir faila
 int spausdintiLentele(ostream &out, string kategorijos[], string pavadinimai[], double kainos[], int kiekiai[], int n, string kategorija)
 {
     int kiek = 0;
@@ -238,6 +253,42 @@ void spausdintiKategorijuSumas(ostream &out, string kategorijos[], double kainos
     out << "Dviraciai: " << kategorijosSuma(kategorijos, kainos, kiekiai, n, "Dviraciai") << " Eur" << endl;
     out << "Dalys: " << kategorijosSuma(kategorijos, kainos, kiekiai, n, "Dalys") << " Eur" << endl;
     out << "Aksesuarai: " << kategorijosSuma(kategorijos, kainos, kiekiai, n, "Aksesuarai") << " Eur" << endl;
+}
+
+void spausdintiAtaskaita(ostream &out, string kategorijos[], string pavadinimai[], double kainos[], int kiekiai[], int n)
+{
+    out << "UZSAKYMO ATASKAITA" << endl << endl;
+
+    spausdintiLentele(out, kategorijos, pavadinimai, kainos, kiekiai, n, "");
+
+    out << endl << "Viso uzsakymo sumos:" << endl;
+    spausdintiSumas(out, kainos, kiekiai, n);
+
+    out << endl << "Sumos pagal kategorijas:" << endl;
+    spausdintiKategorijuSumas(out, kategorijos, kainos, kiekiai, n);
+}
+
+bool issaugotiAtaskaita(string kategorijos[], string pavadinimai[], double kainos[], int kiekiai[], int n)
+{
+    ofstream fout;
+    fout.open("ataskaita.txt");
+
+    if (!fout.is_open())
+    {
+        cout << "Klaida: nepavyko sukurti failo ataskaita.txt" << endl;
+        return false;
+    }
+
+    spausdintiAtaskaita(fout, kategorijos, pavadinimai, kainos, kiekiai, n);
+    fout.close();
+
+    if (fout.fail())
+    {
+        cout << "Klaida: nepavyko irasyti i faila ataskaita.txt" << endl;
+        return false;
+    }
+
+    return true;
 }
 
 // kategorijos pasirinkimas
